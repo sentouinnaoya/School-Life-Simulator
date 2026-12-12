@@ -1,6 +1,7 @@
 import { DAILY_ALLOWANCE, MAX_DAYS } from '@/constants/game';
 import type { AppStore } from '@/store';
 import {
+  loadSaveState,
   recordUnlockedEnding,
   replaceGameState,
   setPlayerLocation,
@@ -31,8 +32,15 @@ import {
 import { applyEffects } from '@/game/systems/effects';
 import { computeEnding } from '@/game/systems/EndingSystem';
 import { findTriggeredEvents, type EventTriggerContext } from '@/game/systems/EventSystem';
+import { buyItemFromShop, consumeInventoryItem } from '@/game/systems/InventorySystem';
 import { resolveNpcPlacements } from '@/game/systems/ScheduleSystem';
 import { accumulateWalkTime, advanceTime, startNextDay } from '@/game/systems/TimeSystem';
+import {
+  loadGameFromSlot,
+  loadLatestSave,
+  saveGameToSlot,
+  type SaveSlotId,
+} from '@/services/save/SaveService';
 import type { AnyNpcId, GameEventDefinition, GameSave, InteractionPrompt, NpcId } from '@/types/game';
 
 let toastSeq = 1;
@@ -255,6 +263,74 @@ export class GameController {
     this.bridge.emit('world:unfreeze');
     this.bridge.emit('world:loadLocation', { locationId: 'entrance', spawnId: 'default' });
     this.notify(`Good morning! Day ${nextTime.day} begins (+¥${DAILY_ALLOWANCE} allowance).`, 'positive');
+    this.autosaveQuietly();
+  }
+
+  useItem(itemId: string): void {
+    const res = consumeInventoryItem(this.getState(), itemId);
+    if (!res.ok) {
+      this.notify(res.reason ?? 'Cannot use that item right now.', 'info');
+      return;
+    }
+    this.store.dispatch(replaceGameState(res.state));
+    this.bridge.emit('sfx:play', { id: 'menu_confirm' });
+    if (res.message) this.notify(res.message, 'positive');
+  }
+
+  buyItem(itemId: string): void {
+    const res = buyItemFromShop(this.getState(), itemId);
+    if (!res.ok) {
+      this.notify(res.reason ?? 'Cannot purchase item.', 'warning');
+      return;
+    }
+    this.store.dispatch(replaceGameState(res.state));
+    this.bridge.emit('sfx:play', { id: 'menu_confirm' });
+    if (res.message) this.notify(res.message, 'positive');
+  }
+
+  async saveToSlot(slotId: SaveSlotId): Promise<void> {
+    await saveGameToSlot(slotId, this.getState());
+    this.notify('Game progress saved!', 'positive');
+  }
+
+  async loadFromSlot(slotId: SaveSlotId): Promise<void> {
+    const loaded = await loadGameFromSlot(slotId);
+    this.applyLoadedSave(loaded);
+    this.notify(`Loaded Day ${loaded.gameTime.day} save!`, 'positive');
+  }
+
+  async continueLatestSave(): Promise<boolean> {
+    try {
+      const latest = await loadLatestSave();
+      if (!latest) return false;
+      this.applyLoadedSave(latest);
+      this.notify(`Welcome back, ${latest.player.name}!`, 'positive');
+      return true;
+    } catch (err) {
+      this.notify(
+        err instanceof Error ? err.message : 'Failed to load previous save.',
+        'warning',
+      );
+      return false;
+    }
+  }
+
+  private applyLoadedSave(loaded: GameSave): void {
+    this.eventQueue = [];
+    this.store.dispatch(loadSaveState(loaded));
+    this.store.dispatch(setActiveModal(null));
+    this.store.dispatch(closeDialogue());
+    this.bridge.emit('world:playerAppearance', { appearance: loaded.player.appearance });
+    this.bridge.emit('world:unfreeze');
+    this.bridge.emit('world:loadLocation', {
+      locationId: loaded.currentLocation,
+      spawnId: 'default',
+    });
+    this.syncNpcSchedules();
+  }
+
+  autosaveQuietly(): void {
+    saveGameToSlot('auto', this.getState()).catch(() => {});
   }
 
   startNpcDialogue(npcId: AnyNpcId): void {
@@ -364,6 +440,7 @@ export class GameController {
         completedEvents: [...state.completedEvents, active.onCompleteEventId],
       };
     }
+    const completedAnEvent = Boolean(active.onCompleteEventId);
     if (active.npcId && state.npcs.some((n) => n.id === active.npcId)) {
       state = {
         ...state,
@@ -380,6 +457,7 @@ export class GameController {
 
     this.bridge.emit('world:unfreeze');
     this.syncNpcSchedules();
+    if (completedAnEvent) this.autosaveQuietly();
     this.drainEventQueue();
   }
 
@@ -391,6 +469,7 @@ export class GameController {
     this.store.dispatch(openEnding(endingId));
     this.bridge.emit('world:freeze');
     this.bridge.emit('sfx:play', { id: 'bell' });
+    this.autosaveQuietly();
   }
 
   restartNewWeek(): void {
