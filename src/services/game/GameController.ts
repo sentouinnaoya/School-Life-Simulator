@@ -1,3 +1,4 @@
+import { DAILY_ALLOWANCE, MAX_DAYS } from '@/constants/game';
 import type { AppStore } from '@/store';
 import { replaceGameState, setPlayerLocation, setPlayerPosition } from '@/store/gameSlice';
 import {
@@ -14,6 +15,7 @@ import {
   updateDialogueNode,
 } from '@/store/uiSlice';
 import type { GameEventBridge } from '@/game/bridge/GameEventBridge';
+import { performActivity } from '@/game/systems/ActivitySystem';
 import {
   dialogueDoneFlag,
   getDialogueScript,
@@ -22,7 +24,7 @@ import {
 } from '@/game/systems/DialogueSystem';
 import { applyEffects } from '@/game/systems/effects';
 import { resolveNpcPlacements } from '@/game/systems/ScheduleSystem';
-import { accumulateWalkTime, advanceTime } from '@/game/systems/TimeSystem';
+import { accumulateWalkTime, advanceTime, startNextDay } from '@/game/systems/TimeSystem';
 import type { AnyNpcId, GameSave, InteractionPrompt, NpcId } from '@/types/game';
 
 let toastSeq = 1;
@@ -147,13 +149,99 @@ export class GameController {
       return;
     }
     if (prompt.kind === 'gate') {
-      const { hour } = this.getState().gameTime;
-      if (hour >= 16) {
-        this.openModal('evening');
-      } else {
-        this.notify('Classes are still in session! You can head home after 16:00.', 'info');
-      }
+      this.enterEveningIfAllowed();
     }
+  }
+
+  enterEveningIfAllowed(): void {
+    const state = this.getState();
+    if (state.gameTime.day >= MAX_DAYS) {
+      this.notify('Today is the Sakura Festival! Enjoy the celebration!', 'info');
+      return;
+    }
+    if (state.gameTime.hour < 16) {
+      this.notify('Classes are still in session! You can head home after 16:00.', 'info');
+      return;
+    }
+    const nextTime =
+      state.gameTime.hour < 18
+        ? { ...state.gameTime, hour: 18, minute: 0, period: 'evening' as const }
+        : state.gameTime;
+    this.store.dispatch(replaceGameState({ ...state, gameTime: nextTime }));
+    this.openModal('evening');
+  }
+
+  runActivity(activityId: string): void {
+    const res = performActivity(this.getState(), activityId);
+    if (!res.ok) {
+      this.notify(res.reason ?? 'Cannot do that right now.', 'warning');
+      return;
+    }
+
+    this.store.dispatch(replaceGameState(res.state));
+    res.toasts.forEach((t) => this.notify(t.text, t.tone));
+    this.bridge.emit('sfx:play', { id: 'menu_confirm' });
+
+    if (res.state.gameTime.hour >= 18 && res.state.gameTime.day < MAX_DAYS) {
+      this.store.dispatch(setActiveModal('evening'));
+      this.notify('School closed at 18:00 — heading home for the evening.', 'info');
+      return;
+    }
+
+    this.store.dispatch(setActiveModal(null));
+    this.store.dispatch(setInspectMessage(res.resultText));
+    this.syncNpcSchedules();
+  }
+
+  runEveningActivity(activityId: 'evening_study' | 'evening_relax'): void {
+    const res = performActivity(this.getState(), activityId);
+    if (!res.ok) {
+      this.notify(res.reason ?? 'Too tired for that tonight.', 'warning');
+      return;
+    }
+    this.store.dispatch(replaceGameState(res.state));
+    res.toasts.forEach((t) => this.notify(t.text, t.tone));
+    this.notify(res.resultText, 'positive');
+  }
+
+  messageFriendInEvening(npcId: NpcId): void {
+    const state = this.getState();
+    if (state.gameTime.hour >= 22 || state.player.energy < 10) {
+      this.notify('Too tired or too late to chat tonight.', 'warning');
+      return;
+    }
+    const applied = applyEffects(state, [
+      { type: 'stat', stat: 'energy', delta: -10 },
+      { type: 'stat', stat: 'happiness', delta: 5 },
+      { type: 'friendship', npc: npcId, delta: 4 },
+      { type: 'counter', counter: 'social', delta: 1 },
+      { type: 'advanceTime', minutes: 60 },
+    ]);
+    this.store.dispatch(replaceGameState(applied.state));
+    applied.toasts.forEach((t) => this.notify(t.text, t.tone));
+  }
+
+  sleepToNextDay(): void {
+    const prev = this.getState();
+    const nextTime = startNextDay(prev.gameTime);
+    const nextState: GameSave = {
+      ...prev,
+      gameTime: nextTime,
+      currentLocation: 'entrance',
+      player: {
+        ...prev.player,
+        energy: 100,
+        money: prev.player.money + DAILY_ALLOWANCE,
+        currentLocation: 'entrance',
+      },
+      npcs: prev.npcs.map((n) => ({ ...n, giftedToday: false, talkedToday: false })),
+      attendedBlocksToday: [],
+    };
+    this.store.dispatch(replaceGameState(nextState));
+    this.store.dispatch(setActiveModal(null));
+    this.bridge.emit('world:unfreeze');
+    this.bridge.emit('world:loadLocation', { locationId: 'entrance', spawnId: 'default' });
+    this.notify(`Good morning! Day ${nextTime.day} begins (+¥${DAILY_ALLOWANCE} allowance).`, 'positive');
   }
 
   startNpcDialogue(npcId: AnyNpcId): void {
@@ -264,7 +352,6 @@ export class GameController {
         completedEvents: [...state.completedEvents, active.onCompleteEventId],
       };
     }
-    // Small 5-minute chat time cost for NPC conversations
     if (active.npcId && state.npcs.some((n) => n.id === active.npcId)) {
       state = {
         ...state,
@@ -273,6 +360,12 @@ export class GameController {
     }
     this.store.dispatch(replaceGameState(state));
     this.store.dispatch(closeDialogue());
+
+    if (state.gameTime.hour >= 18 && state.gameTime.day < MAX_DAYS) {
+      this.openModal('evening');
+      return;
+    }
+
     this.bridge.emit('world:unfreeze');
     this.syncNpcSchedules();
   }
@@ -295,6 +388,13 @@ export class GameController {
     const prev = this.getState();
     const nextTime = advanceTime(prev.gameTime, res.minutesToAdvance);
     this.store.dispatch(replaceGameState({ ...prev, gameTime: nextTime }));
+
+    if (nextTime.hour >= 18 && prev.gameTime.hour < 18 && nextTime.day < MAX_DAYS) {
+      this.openModal('evening');
+      this.notify('School closed at 18:00 — heading home for the evening.', 'info');
+      return;
+    }
+
     if (nextTime.period !== prev.gameTime.period) {
       this.syncNpcSchedules();
     }
