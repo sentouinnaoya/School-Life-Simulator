@@ -1,14 +1,27 @@
 import * as Phaser from 'phaser';
+import charactersData from '@/data/characters.json';
 import type { GameEventBridge } from '@/game/bridge/GameEventBridge';
+import { NPCEntity } from '@/game/entities/NPC';
 import { PlayerEntity } from '@/game/entities/Player';
+import { findGridPath } from '@/game/utils/pathfinding';
 import { getPlayerSpriteKey } from '@/game/utils/spriteKeys';
-import type { Direction, InteractionPrompt, LocationId, PlayerAppearance } from '@/types/game';
+import type {
+  AnyNpcId,
+  Direction,
+  InteractionPrompt,
+  LocationId,
+  NpcId,
+  NpcPlacement,
+  PlayerAppearance,
+  Position,
+} from '@/types/game';
 
 export interface LocationSceneData {
   bridge: GameEventBridge;
   locationId: LocationId;
   spawnId: string;
   appearance: PlayerAppearance;
+  npcPlacements?: NpcPlacement[];
 }
 
 interface DoorRecord {
@@ -25,6 +38,12 @@ interface WorldInteractable {
   radius: number;
 }
 
+interface SpotInfo {
+  x: number;
+  y: number;
+  facing: Direction;
+}
+
 function readProp(
   obj: Phaser.Types.Tilemaps.TiledObject,
   name: string,
@@ -35,16 +54,27 @@ function readProp(
   return props?.find((p) => p.name === name)?.value;
 }
 
+const MAIN_NPC_NAMES = new Map<string, string>(
+  charactersData.main.map((c) => [c.id, c.name]),
+);
+
 export class LocationScene extends Phaser.Scene {
   private bridge!: GameEventBridge;
   private locationId: LocationId = 'entrance';
   private spawnId = 'default';
   private appearance!: PlayerAppearance;
+  private latestPlacements: NpcPlacement[] = [];
+
+  private map!: Phaser.Tilemaps.Tilemap;
+  private blockedGrid: boolean[][] = [];
+  private spots = new Map<string, SpotInfo>();
 
   private player!: PlayerEntity;
+  private npcs = new Map<AnyNpcId, NPCEntity>();
   private doors: DoorRecord[] = [];
   private interactables: WorldInteractable[] = [];
   private activePrompt: InteractionPrompt | null = null;
+  private talkingNpcId: AnyNpcId | null = null;
 
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keyW!: Phaser.Input.Keyboard.Key;
@@ -67,9 +97,15 @@ export class LocationScene extends Phaser.Scene {
     this.locationId = data.locationId;
     this.spawnId = data.spawnId;
     this.appearance = data.appearance;
+    if (data.npcPlacements) {
+      this.latestPlacements = data.npcPlacements;
+    }
     this.doors = [];
     this.interactables = [];
+    this.npcs.clear();
+    this.spots.clear();
     this.activePrompt = null;
+    this.talkingNpcId = null;
     this.transitioning = false;
     this.doorCooldownMs = 450;
   }
@@ -77,16 +113,16 @@ export class LocationScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor('#2B3652');
 
-    const map = this.make.tilemap({ key: `map_${this.locationId}` });
-    const tileset = map.addTilesetImage('school', 'school_tiles', 16, 16, 0, 0);
+    this.map = this.make.tilemap({ key: `map_${this.locationId}` });
+    const tileset = this.map.addTilesetImage('school', 'school_tiles', 16, 16, 0, 0);
     if (!tileset) {
       throw new Error(`Failed to attach tileset for map_${this.locationId}`);
     }
 
-    const groundLayer = map.createLayer('ground', tileset, 0, 0);
-    const wallsLayer = map.createLayer('walls', tileset, 0, 0);
-    const decorLayer = map.createLayer('decor', tileset, 0, 0);
-    const aboveLayer = map.createLayer('above', tileset, 0, 0);
+    const groundLayer = this.map.createLayer('ground', tileset, 0, 0);
+    const wallsLayer = this.map.createLayer('walls', tileset, 0, 0);
+    const decorLayer = this.map.createLayer('decor', tileset, 0, 0);
+    const aboveLayer = this.map.createLayer('above', tileset, 0, 0);
 
     groundLayer?.setDepth(0);
     wallsLayer?.setDepth(1);
@@ -96,27 +132,73 @@ export class LocationScene extends Phaser.Scene {
     wallsLayer?.setCollisionByProperty({ collides: true });
     decorLayer?.setCollisionByProperty({ collides: true });
 
-    // World bounds
-    this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    // Build pathfinding collision grid
+    this.blockedGrid = [];
+    for (let y = 0; y < this.map.height; y++) {
+      const row: boolean[] = [];
+      for (let x = 0; x < this.map.width; x++) {
+        const wTile = wallsLayer?.getTileAt(x, y);
+        const dTile = decorLayer?.getTileAt(x, y);
+        const collides =
+          Boolean(wTile?.properties?.collides) || Boolean(dTile?.properties?.collides);
+        row.push(collides);
+      }
+      this.blockedGrid.push(row);
+    }
 
-    // Find spawn point
-    const spawnsLayer = map.getObjectLayer('spawns');
+    this.physics.world.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels);
+
+    // Load NPC spots
+    const spotLayer = this.map.getObjectLayer('npcSpots');
+    if (spotLayer) {
+      for (const s of spotLayer.objects) {
+        if (s.x !== undefined && s.y !== undefined) {
+          this.spots.set(s.name, {
+            x: s.x,
+            y: s.y,
+            facing: ((readProp(s, 'facing') as Direction) || 'down'),
+          });
+        }
+      }
+    }
+
+    // Spawn player
+    const spawnsLayer = this.map.getObjectLayer('spawns');
     const spawnObj =
       spawnsLayer?.objects.find((o) => o.name === this.spawnId) ??
       spawnsLayer?.objects.find((o) => o.name === 'default') ??
       spawnsLayer?.objects[0];
-    const spawnX = (spawnObj?.x ?? 120) + ((spawnObj?.width ?? 0) > 0 ? 0 : 0);
-    const spawnY = (spawnObj?.y ?? 120) + ((spawnObj?.height ?? 0) > 0 ? 0 : 0);
+    const spawnX = spawnObj?.x ?? 120;
+    const spawnY = spawnObj?.y ?? 120;
     const spawnFacing = ((spawnObj && readProp(spawnObj, 'facing')) as Direction) || 'down';
 
-    // Spawn player
     const playerKey = getPlayerSpriteKey(this.appearance);
     this.player = new PlayerEntity(this, spawnX, spawnY, playerKey, spawnFacing);
     if (wallsLayer) this.physics.add.collider(this.player.sprite, wallsLayer);
     if (decorLayer) this.physics.add.collider(this.player.sprite, decorLayer);
 
+    // Spawn static background NPCs for this location
+    for (const bg of charactersData.background) {
+      if (bg.location !== this.locationId) continue;
+      const spot = this.spots.get(bg.spotId);
+      if (!spot) continue;
+      this.spawnNpcEntity(
+        bg.id as AnyNpcId,
+        bg.name,
+        bg.spriteKey,
+        spot.x,
+        spot.y,
+        (bg.facing as Direction) || spot.facing,
+      );
+    }
+
+    // Spawn currently scheduled main NPCs for this location
+    if (this.latestPlacements.length > 0) {
+      this.syncScheduledNpcs(this.latestPlacements, true);
+    }
+
     // Load doors
-    const doorsLayer = map.getObjectLayer('doors');
+    const doorsLayer = this.map.getObjectLayer('doors');
     if (doorsLayer) {
       for (const d of doorsLayer.objects) {
         const targetLocation = readProp(d, 'targetLocation') as LocationId | undefined;
@@ -134,7 +216,7 @@ export class LocationScene extends Phaser.Scene {
     }
 
     // Load interactables
-    const intLayer = map.getObjectLayer('interactables');
+    const intLayer = this.map.getObjectLayer('interactables');
     if (intLayer) {
       for (const obj of intLayer.objects) {
         if (obj.x === undefined || obj.y === undefined) continue;
@@ -159,16 +241,15 @@ export class LocationScene extends Phaser.Scene {
       }
     }
 
-    // Camera setup with clean integer pixel zoom
+    // Camera
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, map.widthInPixels, map.heightInPixels);
+    cam.setBounds(0, 0, this.map.widthInPixels, this.map.heightInPixels);
     cam.startFollow(this.player.sprite, true, 0.14, 0.14);
-    this.updateCameraZoom(map.widthInPixels, map.heightInPixels);
+    this.updateCameraZoom(this.map.widthInPixels, this.map.heightInPixels);
     cam.fadeIn(180, 43, 54, 82);
 
     this.scale.on('resize', this.handleResize, this);
 
-    // Keyboard input
     if (this.input.keyboard) {
       this.cursors = this.input.keyboard.createCursorKeys();
       this.keyW = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
@@ -181,7 +262,6 @@ export class LocationScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-I', this.handleInventoryKey, this);
     }
 
-    // Bridge subscriptions
     this.unsubs.push(
       this.bridge.on('world:freeze', () => {
         this.frozen = true;
@@ -189,9 +269,17 @@ export class LocationScene extends Phaser.Scene {
       }),
       this.bridge.on('world:unfreeze', () => {
         this.frozen = false;
+        if (this.talkingNpcId) {
+          this.npcs.get(this.talkingNpcId)?.setTalking(false);
+          this.talkingNpcId = null;
+        }
       }),
       this.bridge.on('world:loadLocation', ({ locationId, spawnId }) => {
         this.transitionTo(locationId, spawnId);
+      }),
+      this.bridge.on('world:npcSchedule', ({ npcs }) => {
+        this.latestPlacements = npcs;
+        this.syncScheduledNpcs(npcs, false);
       }),
       this.bridge.on('world:playerAppearance', ({ appearance }) => {
         this.appearance = appearance;
@@ -232,6 +320,10 @@ export class LocationScene extends Phaser.Scene {
       this.bridge.emit('sfx:play', { id: 'footstep' });
     }
 
+    for (const npc of this.npcs.values()) {
+      npc.update(delta);
+    }
+
     if (res.moved) {
       this.posReportAccumMs += delta;
       if (this.posReportAccumMs >= 250) {
@@ -244,6 +336,82 @@ export class LocationScene extends Phaser.Scene {
     if (!this.frozen && !this.transitioning) {
       this.updateNearbyInteractable();
     }
+  }
+
+  private spawnNpcEntity(
+    id: AnyNpcId,
+    displayName: string,
+    spriteKey: string,
+    x: number,
+    y: number,
+    facing: Direction,
+  ): NPCEntity {
+    const entity = new NPCEntity(this, {
+      id,
+      displayName,
+      x,
+      y,
+      textureKey: spriteKey,
+      facing,
+    });
+    this.physics.add.collider(this.player.sprite, entity.sprite);
+    this.npcs.set(id, entity);
+    return entity;
+  }
+
+  private syncScheduledNpcs(placements: NpcPlacement[], instant: boolean): void {
+    const exitSpot = this.spots.get('door_exit') ?? { x: 120, y: 120, facing: 'down' as Direction };
+
+    for (const p of placements) {
+      const id: NpcId = p.npcId;
+      const existing = this.npcs.get(id);
+      const shouldBeHere = p.location === this.locationId;
+      const targetSpot = this.spots.get(p.spotId);
+
+      if (shouldBeHere && targetSpot) {
+        if (!existing) {
+          const spawnPos = instant ? targetSpot : exitSpot;
+          const entity = this.spawnNpcEntity(
+            id,
+            MAIN_NPC_NAMES.get(id) ?? id,
+            `npc_${id}`,
+            spawnPos.x,
+            spawnPos.y,
+            p.facing,
+          );
+          if (!instant) {
+            const path = this.computeWorldPath(spawnPos, targetSpot);
+            entity.walkPath(path, p.facing);
+          }
+        } else if (!instant) {
+          const cur = existing.getPosition();
+          if (Phaser.Math.Distance.Between(cur.x, cur.y, targetSpot.x, targetSpot.y) > 8) {
+            const path = this.computeWorldPath(cur, targetSpot);
+            existing.walkPath(path, p.facing);
+          }
+        }
+      } else if (!shouldBeHere && existing) {
+        if (instant) {
+          existing.destroy();
+          this.npcs.delete(id);
+        } else {
+          const cur = existing.getPosition();
+          const path = this.computeWorldPath(cur, exitSpot);
+          existing.walkPath(path, exitSpot.facing, () => {
+            existing.destroy();
+            this.npcs.delete(id);
+          });
+        }
+      }
+    }
+  }
+
+  private computeWorldPath(from: Position, to: Position): Position[] {
+    const start = { x: Math.floor(from.x / 16), y: Math.floor(from.y / 16) };
+    const goal = { x: Math.floor(to.x / 16), y: Math.floor(to.y / 16) };
+    const gridPath = findGridPath(this.blockedGrid, start, goal);
+    if (gridPath.length === 0) return [to];
+    return gridPath.map((pt) => ({ x: pt.x * 16 + 8, y: pt.y * 16 + 8 }));
   }
 
   private checkDoorOverlap(): void {
@@ -272,6 +440,7 @@ export class LocationScene extends Phaser.Scene {
         locationId: targetLocation,
         spawnId: targetSpawn,
         appearance: this.appearance,
+        npcPlacements: this.latestPlacements,
       });
     });
     cam.fadeOut(160, 43, 54, 82);
@@ -279,18 +448,44 @@ export class LocationScene extends Phaser.Scene {
 
   private updateNearbyInteractable(): void {
     const pt = this.player.getInteractionPoint();
-    let best: WorldInteractable | null = null;
+    let bestPrompt: InteractionPrompt | null = null;
+    let bestNpcId: AnyNpcId | null = null;
     let bestDist = Infinity;
 
-    for (const item of this.interactables) {
-      const d = Phaser.Math.Distance.Between(pt.x, pt.y, item.x, item.y);
-      if (d <= item.radius && d < bestDist) {
-        best = item;
+    // Prioritize nearby NPCs first
+    for (const npc of this.npcs.values()) {
+      const pos = npc.getPosition();
+      const d = Phaser.Math.Distance.Between(pt.x, pt.y, pos.x, pos.y);
+      if (d <= 28 && d < bestDist) {
         bestDist = d;
+        bestNpcId = npc.id;
+        bestPrompt = {
+          id: `npc:${npc.id}`,
+          kind: 'npc',
+          label: `talk to ${npc.displayName}`,
+          targetId: npc.id,
+        };
       }
     }
 
-    this.setPrompt(best ? best.prompt : null);
+    // Check environmental interactables
+    for (const item of this.interactables) {
+      const d = Phaser.Math.Distance.Between(pt.x, pt.y, item.x, item.y);
+      // Slight bias toward NPCs when equidistant
+      const adjusted = bestNpcId ? d + 6 : d;
+      if (d <= item.radius && adjusted < bestDist) {
+        bestDist = adjusted;
+        bestNpcId = null;
+        bestPrompt = item.prompt;
+      }
+    }
+
+    // Show floating "!" speech bubble on closest interactable NPC
+    for (const npc of this.npcs.values()) {
+      npc.setMarkerVisible(npc.id === bestNpcId);
+    }
+
+    this.setPrompt(bestPrompt);
   }
 
   private setPrompt(next: InteractionPrompt | null): void {
@@ -301,6 +496,14 @@ export class LocationScene extends Phaser.Scene {
 
   private handleInteractKey(): void {
     if (this.frozen || this.transitioning || !this.activePrompt) return;
+    if (this.activePrompt.kind === 'npc' && this.activePrompt.targetId) {
+      const npcId = this.activePrompt.targetId as AnyNpcId;
+      const npc = this.npcs.get(npcId);
+      if (npc) {
+        npc.setTalking(true, this.player.getPosition());
+        this.talkingNpcId = npcId;
+      }
+    }
     this.bridge.emit('sfx:play', { id: 'interact' });
     this.bridge.emit('interaction:trigger', this.activePrompt);
   }
@@ -315,8 +518,8 @@ export class LocationScene extends Phaser.Scene {
   }
 
   private handleResize(): void {
-    const map = this.cameras.main.getBounds();
-    this.updateCameraZoom(map.width, map.height);
+    const bounds = this.cameras.main.getBounds();
+    this.updateCameraZoom(bounds.width, bounds.height);
   }
 
   private updateCameraZoom(mapW: number, mapH: number): void {
@@ -334,6 +537,10 @@ export class LocationScene extends Phaser.Scene {
       this.input.keyboard.off('keydown-ESC', this.handlePauseKey, this);
       this.input.keyboard.off('keydown-I', this.handleInventoryKey, this);
     }
+    for (const npc of this.npcs.values()) {
+      npc.destroy();
+    }
+    this.npcs.clear();
     for (const unsub of this.unsubs) {
       unsub();
     }

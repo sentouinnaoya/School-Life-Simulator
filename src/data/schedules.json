@@ -1,0 +1,57 @@
+{
+  "normal": {
+    "aiko": [
+      { "from": "07:00", "to": "08:00", "location": "entrance", "spotId": "arrival_aiko", "facing": "right" },
+      { "from": "08:00", "to": "12:00", "location": "classroom", "spotId": "aiko_desk", "facing": "down" },
+      { "from": "12:00", "to": "13:00", "location": "cafeteria", "spotId": "aiko_lunch", "facing": "up" },
+      { "from": "13:00", "to": "15:00", "location": "classroom", "spotId": "aiko_desk", "facing": "down" },
+      { "from": "15:00", "to": "16:00", "location": "library", "spotId": "aiko_study", "facing": "down" },
+      { "from": "16:00", "to": "18:00", "location": "entrance", "spotId": "leaving_aiko", "facing": "down" },
+      { "from": "18:00", "to": "24:00", "location": "home", "spotId": "home", "facing": "down" }
+    ],
+    "yuki": [
+      { "from": "07:00", "to": "08:00", "location": "entrance", "spotId": "arrival_yuki", "facing": "left" },
+      { "from": "08:00", "to": "10:00", "location": "classroom", "spotId": "yuki_desk", "facing": "right" },
+      { "from": "10:00", "to": "10:30", "location": "hallway", "spotId": "hall_center", "facing": "down" },
+      { "from": "10:30", "to": "12:00", "location": "classroom", "spotId": "yuki_desk", "facing": "right" },
+      { "from": "12:00", "to": "13:00", "location": "cafeteria", "spotId": "yuki_lunch", "facing": "up" },
+      { "from": "13:00", "to": "15:00", "location": "classroom", "spotId": "yuki_desk", "facing": "right" },
+      { "from": "15:00", "to": "16:00", "location": "rooftop", "spotId": "yuki_rooftop", "facing": "up" },
+      { "from": "16:00", "to": "18:00", "location": "entrance", "spotId": "leaving_yuki", "facing": "down" },
+      { "from": "18:00", "to": "24:00", "location": "home", "spotId": "home", "facing": "down" }
+    ],
+    "ren": [
+      { "from": "07:00", "to": "08:00", "location": "entrance", "spotId": "arrival_ren", "facing": "down" },
+      { "from": "08:00", "to": "10:00", "location": "classroom", "spotId": "ren_desk", "facing": "up" },
+      { "from": "10:00", "to": "13:00", "location": "library", "spotId": "ren_study", "facing": "up" },
+      { "from": "13:00", "to": "15:00", "location": "classroom", "spotId": "ren_desk", "facing": "up" },
+      { "from": "15:00", "to": "16:00", "location": "library", "spotId": "ren_study", "facing": "up" },
+      { "from": "16:00", "to": "18:00", "location": "entrance", "spotId": "leaving_ren", "facing": "down" },
+      { "from": "18:00", "to": "24:00", "location": "home", "spotId": "home", "facing": "down" }
+    ],
+    "kaito": [
+      { "from": "07:00", "to": "08:00", "location": "entrance", "spotId": "arrival_kaito", "facing": "left" },
+      { "from": "08:00", "to": "12:00", "location": "classroom", "spotId": "kaito_desk", "facing": "up" },
+      { "from": "12:00", "to": "13:00", "location": "cafeteria", "spotId": "kaito_lunch", "facing": "up" },
+      { "from": "13:00", "to": "15:00", "location": "classroom", "spotId": "kaito_desk", "facing": "up" },
+      { "from": "15:00", "to": "16:00", "location": "entrance", "spotId": "sports_kaito", "facing": "left" },
+      { "from": "16:00", "to": "18:00", "location": "entrance", "spotId": "leaving_kaito", "facing": "down" },
+      { "from": "18:00", "to": "24:00", "location": "home", "spotId": "home", "facing": "down" }
+    ],
+    "sakura": [
+      { "from": "07:00", "to": "12:00", "location": "classroom", "spotId": "teacher_spot", "facing": "down" },
+      { "from": "12:00", "to": "13:00", "location": "hallway", "spotId": "hall_east", "facing": "left" },
+      { "from": "13:00", "to": "17:30", "location": "classroom", "spotId": "teacher_spot", "facing": "down" },
+      { "from": "17:30", "to": "24:00", "location": "home", "spotId": "home", "facing": "down" }
+    ]
+  },
+  "festivalPrepDays": [4, 5, 6],
+  "festivalDay": 7,
+  "festival": {
+    "aiko": { "location": "classroom", "spotId": "aiko_desk", "facing": "down" },
+    "yuki": { "location": "entrance", "spotId": "arrival_yuki", "facing": "left" },
+    "ren": { "location": "rooftop", "spotId": "ren_rooftop", "facing": "right" },
+    "kaito": { "location": "entrance", "spotId": "sports_kaito", "facing": "left" },
+    "sakura": { "location": "classroom", "spotId": "teacher_spot", "facing": "down" }
+  }
+}

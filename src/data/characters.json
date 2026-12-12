@@ -1,0 +1,118 @@
+{
+  "main": [
+    {
+      "id": "aiko",
+      "name": "Aiko Tanaka",
+      "shortName": "Aiko",
+      "role": "Class Representative",
+      "personality": ["Kind", "Diligent", "Helpful"],
+      "personalityLine": "Kind, diligent, helpful.",
+      "spriteKey": "npc_aiko",
+      "portraitBase": "/assets/portraits/aiko",
+      "accentColor": "#7B6AA8",
+      "events": [
+        { "id": "aiko_ev1", "title": "After-Class Study Partner", "minFriendship": 20 },
+        { "id": "aiko_ev2", "title": "Festival Planning Together", "minFriendship": 40 },
+        { "id": "aiko_ev3", "title": "Aiko's True Ambition", "minFriendship": 60 }
+      ]
+    },
+    {
+      "id": "yuki",
+      "name": "Yuki Nakamura",
+      "shortName": "Yuki",
+      "role": "Childhood Friend",
+      "personality": ["Bright", "Cheerful", "Friendly"],
+      "personalityLine": "Bright, cheerful, friendly.",
+      "spriteKey": "npc_yuki",
+      "portraitBase": "/assets/portraits/yuki",
+      "accentColor": "#E2955C",
+      "events": [
+        { "id": "yuki_ev1", "title": "Lunchtime Memories", "minFriendship": 20 },
+        { "id": "yuki_ev2", "title": "Rooftop Breeze", "minFriendship": 40 },
+        { "id": "yuki_ev3", "title": "A Heartfelt Promise", "minFriendship": 60 }
+      ]
+    },
+    {
+      "id": "ren",
+      "name": "Ren Sato",
+      "shortName": "Ren",
+      "role": "Quiet Student",
+      "personality": ["Thoughtful", "Observant"],
+      "personalityLine": "Thoughtful, observant.",
+      "spriteKey": "npc_ren",
+      "portraitBase": "/assets/portraits/ren",
+      "accentColor": "#537A8A",
+      "events": [
+        { "id": "ren_ev1", "title": "Hidden Sketchbook", "minFriendship": 20 },
+        { "id": "ren_ev2", "title": "The Difficult Assignment", "minFriendship": 40 },
+        { "id": "ren_ev3", "title": "Under the Quiet Sky", "minFriendship": 60 }
+      ]
+    },
+    {
+      "id": "kaito",
+      "name": "Kaito Suzuki",
+      "shortName": "Kaito",
+      "role": "Athletic Student",
+      "personality": ["Active", "Confident", "Encouraging"],
+      "personalityLine": "Active, confident, encouraging.",
+      "spriteKey": "npc_kaito",
+      "portraitBase": "/assets/portraits/kaito",
+      "accentColor": "#4F8F4A",
+      "events": [
+        { "id": "kaito_ev1", "title": "Track Sprint Challenge", "minFriendship": 20 },
+        { "id": "kaito_ev2", "title": "Team Relay Spirit", "minFriendship": 40 },
+        { "id": "kaito_ev3", "title": "Running Toward Tomorrow", "minFriendship": 60 }
+      ]
+    },
+    {
+      "id": "sakura",
+      "name": "Ms. Sakura",
+      "shortName": "Ms. Sakura",
+      "role": "Supportive Teacher",
+      "personality": ["Patient", "Kind", "Wise"],
+      "personalityLine": "Patient, kind, wise.",
+      "spriteKey": "npc_sakura",
+      "portraitBase": "/assets/portraits/sakura",
+      "accentColor": "#EE8FA3",
+      "events": [
+        { "id": "sakura_ev1", "title": "Warm Academic Guidance", "minFriendship": 20 },
+        { "id": "sakura_ev2", "title": "Special Extra Credit", "minFriendship": 40 },
+        { "id": "sakura_ev3", "title": "Preparing the Sakura Festival", "minFriendship": 60 }
+      ]
+    }
+  ],
+  "background": [
+    {
+      "id": "librarian",
+      "name": "School Librarian",
+      "location": "library",
+      "spotId": "librarian_spot",
+      "facing": "down",
+      "spriteKey": "npc_librarian"
+    },
+    {
+      "id": "cook",
+      "name": "Cafeteria Chef",
+      "location": "cafeteria",
+      "spotId": "cook_spot",
+      "facing": "down",
+      "spriteKey": "npc_cook"
+    },
+    {
+      "id": "classmate_a",
+      "name": "Kenji (Class 2-A)",
+      "location": "classroom",
+      "spotId": "classmate_a",
+      "facing": "up",
+      "spriteKey": "npc_classmate_a"
+    },
+    {
+      "id": "classmate_b",
+      "name": "Hana (Class 2-A)",
+      "location": "classroom",
+      "spotId": "classmate_b",
+      "facing": "up",
+      "spriteKey": "npc_classmate_b"
+    }
+  ]
+}
