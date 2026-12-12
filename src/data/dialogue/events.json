@@ -1,0 +1,408 @@
+[
+  {
+    "id": "ev_first_day",
+    "npc": "event",
+    "priority": 100,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "{player}!! You made it! Welcome to Sakura Academy—it feels like a dream finally going to the same high school!",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "yuki",
+        "expression": "neutral",
+        "text": "Head straight through the front doors to the Main Hallway, then turn right into Classroom 2-A before morning class starts at 08:00!",
+        "choices": [
+          {
+            "text": "Thanks, Yuki! I'm excited for our first week!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 4 },
+              { "type": "stat", "stat": "happiness", "delta": 5 }
+            ],
+            "next": "n3"
+          },
+          {
+            "text": "I'll explore the campus a little first!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 2 },
+              { "type": "stat", "stat": "reputation", "delta": 2 }
+            ],
+            "next": "n3"
+          }
+        ]
+      },
+      "n3": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Oh, and remember: Day 7 is the big Sakura Festival! Meet everyone, join activities, and make the most of every day!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_first_class",
+    "npc": "event",
+    "priority": 100,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Welcome to Year 2, Class A, {player}! Everyone, please give our new classmate a warm Sakura Academy welcome.",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "I'm Aiko Tanaka, your class representative. Your desk is the one with the open notebook in the center row—walk up and press E during class hours to attend lessons!",
+        "effects": [
+          { "type": "friendship", "npc": "aiko", "delta": 3 },
+          { "type": "friendship", "npc": "sakura", "delta": 3 }
+        ],
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_lunch_buddy",
+    "npc": "event",
+    "priority": 90,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Hey {player}! Over here! Kaito and Aiko saved you a seat—nothing beats eating lunch together after morning classes!",
+        "choices": [
+          {
+            "text": "Share stories and laugh with everyone!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 5 },
+              { "type": "friendship", "npc": "aiko", "delta": 3 },
+              { "type": "friendship", "npc": "kaito", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 8 },
+              { "type": "stat", "stat": "energy", "delta": 10 }
+            ],
+            "next": "n2"
+          },
+          {
+            "text": "Chat about afternoon classes and club plans.",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 5 },
+              { "type": "friendship", "npc": "yuki", "delta": 3 },
+              { "type": "stat", "stat": "knowledge", "delta": 4 },
+              { "type": "stat", "stat": "energy", "delta": 10 }
+            ],
+            "next": "n2"
+          }
+        ]
+      },
+      "n2": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Best lunch table in the whole academy! Let's do this again soon!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_study_session",
+    "npc": "event",
+    "priority": 90,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Look who joined our after-school library session! Ren and I were just comparing study guides.",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "There's an open chair right here, {player}. Working together actually makes the difficult chapters click faster.",
+        "effects": [
+          { "type": "friendship", "npc": "aiko", "delta": 5 },
+          { "type": "friendship", "npc": "ren", "delta": 5 },
+          { "type": "stat", "stat": "knowledge", "delta": 8 },
+          { "type": "stat", "stat": "happiness", "delta": 4 }
+        ],
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_festival_prep_intro",
+    "npc": "event",
+    "priority": 95,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Attention, Class 2-A! Sakura Festival preparations officially begin today! Stop by your desk between 15:00 and 18:00 on Days 4–6 to help build our Sakura Tea Booth.",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Working together will boost our class spirit and your school reputation. Let's make Day 7 truly special!",
+        "effects": [
+          { "type": "stat", "stat": "reputation", "delta": 3 }
+        ],
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_sports_challenge",
+    "npc": "event",
+    "priority": 90,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "WHOA, {player}! That lap time was awesome! Even the upperclassmen stopped to cheer from the fence!",
+        "effects": [
+          { "type": "friendship", "npc": "kaito", "delta": 6 },
+          { "type": "stat", "stat": "reputation", "delta": 8 },
+          { "type": "stat", "stat": "happiness", "delta": 6 }
+        ],
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_day5_quiz",
+    "npc": "event",
+    "priority": 100,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "neutral",
+        "text": "Good morning, everyone! Today is our Day 5 Midterm Quiz. Take a deep breath, {player}, and answer carefully!",
+        "next": "q1"
+      },
+      "q1": {
+        "speaker": "sakura",
+        "expression": "neutral",
+        "text": "Question 1: In Japanese literature, cherry blossoms ('sakura') traditionally symbolize what theme?",
+        "choices": [
+          {
+            "text": "The fleeting beauty of life and new beginnings.",
+            "effects": [
+              { "type": "counter", "counter": "quizScore", "delta": 1 },
+              { "type": "stat", "stat": "knowledge", "delta": 4 }
+            ],
+            "next": "q2"
+          },
+          {
+            "text": "Endless winter stillness.",
+            "next": "q2"
+          }
+        ]
+      },
+      "q2": {
+        "speaker": "sakura",
+        "expression": "neutral",
+        "text": "Question 2: Which architectural feature lets Japanese classrooms fill naturally with afternoon sunlight?",
+        "choices": [
+          {
+            "text": "Tall south-facing corridor and exterior windows.",
+            "effects": [
+              { "type": "counter", "counter": "quizScore", "delta": 1 },
+              { "type": "stat", "stat": "knowledge", "delta": 4 }
+            ],
+            "next": "result"
+          },
+          {
+            "text": "Thick windowless stone bunkers.",
+            "next": "result"
+          }
+        ]
+      },
+      "result": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Pencils down! Thank you for giving your best effort on the midterm quiz, {player}. Your hard work in class really shows!",
+        "effects": [
+          { "type": "setFlag", "flag": "quiz_taken", "value": true },
+          { "type": "stat", "stat": "reputation", "delta": 5 }
+        ],
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_closing_time",
+    "npc": "event",
+    "priority": 100,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "neutral",
+        "text": "It's 18:00 already, {player}! The school gates are closing for the evening. Head home safely and get some rest for tomorrow.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ev_sakura_festival",
+    "npc": "event",
+    "priority": 110,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Welcome to the Day 7 Sakura Festival, {player}! Petals are drifting across the courtyard, lanterns are glowing, and Class 2-A's tea booth is a huge hit!",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "narrator",
+        "speakerName": "Sakura Festival",
+        "text": "Your first week at Sakura Academy has led to this sunlit afternoon. Who will you spend the festival finale with?",
+        "choices": [
+          {
+            "text": "Spend the festival with Aiko Tanaka",
+            "effects": [
+              { "type": "setFlag", "flag": "festival_partner_aiko", "value": true },
+              { "type": "friendship", "npc": "aiko", "delta": 6 }
+            ],
+            "next": "end_aiko"
+          },
+          {
+            "text": "Spend the festival with Yuki Nakamura",
+            "effects": [
+              { "type": "setFlag", "flag": "festival_partner_yuki", "value": true },
+              { "type": "friendship", "npc": "yuki", "delta": 6 }
+            ],
+            "next": "end_yuki"
+          },
+          {
+            "text": "Spend the festival with Ren Sato",
+            "effects": [
+              { "type": "setFlag", "flag": "festival_partner_ren", "value": true },
+              { "type": "friendship", "npc": "ren", "delta": 6 }
+            ],
+            "next": "end_ren"
+          },
+          {
+            "text": "Spend the festival with Kaito Suzuki",
+            "effects": [
+              { "type": "setFlag", "flag": "festival_partner_kaito", "value": true },
+              { "type": "friendship", "npc": "kaito", "delta": 6 }
+            ],
+            "next": "end_kaito"
+          },
+          {
+            "text": "Celebrate together with all of Class 2-A!",
+            "effects": [
+              { "type": "setFlag", "flag": "festival_partner_all", "value": true },
+              { "type": "stat", "stat": "happiness", "delta": 10 },
+              { "type": "stat", "stat": "reputation", "delta": 5 }
+            ],
+            "next": "end_all"
+          }
+        ]
+      },
+      "end_aiko": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Thank you for walking through the festival with me, {player}. This has been the happiest week of my school year!",
+        "effects": [{ "type": "startEnding" }],
+        "end": true
+      },
+      "end_yuki": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Come on, {player}! Crepes first, then photos under the big cherry blossom tree! Best week EVER!",
+        "effects": [{ "type": "startEnding" }],
+        "end": true
+      },
+      "end_ren": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "The petals look like snow from up here... I'm really glad you transferred to Sakura Academy, {player}.",
+        "effects": [{ "type": "startEnding" }],
+        "end": true
+      },
+      "end_kaito": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Haha, we crushed the festival relay and the booth! Here's to an awesome year ahead, partner!",
+        "effects": [{ "type": "startEnding" }],
+        "end": true
+      },
+      "end_all": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Everyone gather round for a Class 2-A photo under the blossoms! Smile—dream big!",
+        "effects": [{ "type": "startEnding" }],
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "bg_librarian",
+    "npc": "librarian",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "librarian",
+        "speakerName": "School Librarian",
+        "text": "Shh—welcome to the Sakura Academy Library! Use the study desks to focus on lessons, or browse the back shelves to read something new.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "bg_cook",
+    "npc": "cook",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "cook",
+        "speakerName": "Cafeteria Chef",
+        "text": "Fresh egg sandwiches and warm melon bread today! Step up to the display counter anytime you need snacks or a Sakura Cookie Box gift.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "bg_classmate_a",
+    "npc": "classmate_a",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "classmate_a",
+        "speakerName": "Kenji (Class 2-A)",
+        "text": "Hey, you're the new student! Ms. Sakura's lessons are actually super interesting—just don't doze off before lunch!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "bg_classmate_b",
+    "npc": "classmate_b",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "classmate_b",
+        "speakerName": "Hana (Class 2-A)",
+        "text": "Everyone's so excited for Day 7's Sakura Festival! Aiko's been sketching booth decorations all morning.",
+        "end": true
+      }
+    }
+  }
+]

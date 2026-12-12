@@ -1,0 +1,321 @@
+[
+  {
+    "id": "aiko_ev3",
+    "npc": "aiko",
+    "priority": 100,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "aiko", "op": "gte", "value": 60 },
+      { "type": "eventCompleted", "event": "aiko_ev2", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "neutral",
+        "text": "{player}, do you have a minute? Everyone expects the class rep to always have all the answers...",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "aiko",
+        "expression": "embarrassed",
+        "text": "Truth is, I want to study architecture after graduation—to design warm, sunlit spaces just like Sakura Academy. I've never told anyone before.",
+        "choices": [
+          {
+            "text": "You'd design incredible places. I believe in you.",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 12 },
+              { "type": "stat", "stat": "happiness", "delta": 8 },
+              { "type": "completeEvent", "event": "aiko_ev3" },
+              { "type": "setFlag", "flag": "aiko_dream_shared", "value": true }
+            ],
+            "next": "warm"
+          },
+          {
+            "text": "You're already great at organizing everything here!",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 8 },
+              { "type": "completeEvent", "event": "aiko_ev3" },
+              { "type": "setFlag", "flag": "aiko_dream_shared", "value": true }
+            ],
+            "next": "steady"
+          }
+        ]
+      },
+      "warm": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Thank you, {player}. Hearing you say that makes my heart feel so light. Let's make the Sakura Festival unforgettable together!",
+        "end": true
+      },
+      "steady": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Haha, maybe organizing Class 2-A really is good practice! Thank you for listening, {player}.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "aiko_ev2",
+    "npc": "aiko",
+    "priority": 95,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "aiko", "op": "gte", "value": 40 },
+      { "type": "eventCompleted", "event": "aiko_ev1", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "surprised",
+        "text": "Oh! {player}, perfect timing—my festival checklist just blew across the desk!",
+        "choices": [
+          {
+            "text": "Let's sort the banner and booth schedules together.",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 10 },
+              { "type": "stat", "stat": "reputation", "delta": 6 },
+              { "type": "completeEvent", "event": "aiko_ev2" }
+            ],
+            "next": "helped"
+          },
+          {
+            "text": "Take a breather first—you've been working nonstop.",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 8 },
+              { "type": "stat", "stat": "happiness", "delta": 5 },
+              { "type": "completeEvent", "event": "aiko_ev2" }
+            ],
+            "next": "breather"
+          }
+        ]
+      },
+      "helped": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "With two of us, we finished in half the time! You're honestly the most reliable partner I could ask for.",
+        "end": true
+      },
+      "breather": {
+        "speaker": "aiko",
+        "expression": "embarrassed",
+        "text": "I... suppose I was pushing a bit hard. Thank you for noticing, {player}.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "aiko_ev1",
+    "npc": "aiko",
+    "priority": 90,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "aiko", "op": "gte", "value": 20 }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "neutral",
+        "text": "{player}, I noticed you've been settling into Class 2-A nicely. Would you like to compare study notes for Friday's quiz?",
+        "choices": [
+          {
+            "text": "I'd love to! Let's review together.",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 8 },
+              { "type": "stat", "stat": "knowledge", "delta": 6 },
+              { "type": "completeEvent", "event": "aiko_ev1" }
+            ],
+            "next": "yes"
+          },
+          {
+            "text": "Sure, as long as we grab snacks afterward!",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 6 },
+              { "type": "stat", "stat": "knowledge", "delta": 4 },
+              { "type": "stat", "stat": "happiness", "delta": 4 },
+              { "type": "completeEvent", "event": "aiko_ev1" }
+            ],
+            "next": "snacks"
+          }
+        ]
+      },
+      "yes": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Wonderful! Your handwriting is really neat, too. Studying feels much more fun with a partner.",
+        "end": true
+      },
+      "snacks": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Hehe, deal! A good study break is scientifically proven to improve memory, after all.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "aiko_day1_morning",
+    "npc": "aiko",
+    "priority": 70,
+    "once": true,
+    "conditions": [
+      { "type": "day", "op": "eq", "value": 1 }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Good morning, {player}! I'm Aiko Tanaka, Class 2-A's representative. Are you ready for today's classes?",
+        "choices": [
+          {
+            "text": "Yes, let's go!",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 5 },
+              { "type": "stat", "stat": "happiness", "delta": 3 }
+            ],
+            "next": "yes"
+          },
+          {
+            "text": "I'm still a little sleepy...",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 2 }
+            ],
+            "next": "sleepy"
+          },
+          {
+            "text": "Any tips for surviving Sakura Academy?",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 4 },
+              { "type": "stat", "stat": "knowledge", "delta": 2 }
+            ],
+            "next": "tips"
+          }
+        ]
+      },
+      "yes": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "That's the spirit! Your desk is in the middle row with a fresh notebook ready. Let's have a great week!",
+        "end": true
+      },
+      "sleepy": {
+        "speaker": "aiko",
+        "expression": "surprised",
+        "text": "Oh my! Try picking up a drink from the cafeteria or resting on the rooftop during break if your energy runs low.",
+        "end": true
+      },
+      "tips": {
+        "speaker": "aiko",
+        "expression": "neutral",
+        "text": "Attend classes at your desk, study in the library, and don't forget to help out with Sakura Festival prep later this week!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "aiko_library",
+    "npc": "aiko",
+    "priority": 40,
+    "conditions": [
+      { "type": "location", "is": "library" }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "neutral",
+        "text": "The library is so peaceful after classes. Are you catching up on reading too, {player}?",
+        "choices": [
+          {
+            "text": "Yes—want to quiz each other on notes?",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 4 },
+              { "type": "stat", "stat": "knowledge", "delta": 3 }
+            ],
+            "next": "quiz"
+          },
+          {
+            "text": "Just admiring how quiet it is in here.",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 2 },
+              { "type": "stat", "stat": "happiness", "delta": 2 }
+            ],
+            "next": "quiet"
+          }
+        ]
+      },
+      "quiz": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Gladly! You're getting sharper every day, {player}.",
+        "end": true
+      },
+      "quiet": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "Isn't it lovely? The sun through the tall windows makes every page glow.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "aiko_default",
+    "npc": "aiko",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "aiko",
+        "expression": "neutral",
+        "text": "Hello, {player}! How is your day at Sakura Academy going so far?",
+        "choices": [
+          {
+            "text": "Great! Ready to give today my best.",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 2 }
+            ],
+            "next": "good"
+          },
+          {
+            "text": "Have you studied for the quiz yet?",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 3 },
+              { "type": "stat", "stat": "knowledge", "delta": 2 }
+            ],
+            "next": "exam"
+          },
+          {
+            "text": "Just saying hi—see you in a bit!",
+            "effects": [
+              { "type": "friendship", "npc": "aiko", "delta": 1 }
+            ],
+            "next": "bye"
+          }
+        ]
+      },
+      "good": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "I love your positive energy! Remember to balance studying with fun.",
+        "end": true
+      },
+      "exam": {
+        "speaker": "aiko",
+        "expression": "embarrassed",
+        "text": "I reviewed chapter four twice already... though I still get nervous before a test!",
+        "end": true
+      },
+      "bye": {
+        "speaker": "aiko",
+        "expression": "happy",
+        "text": "See you soon, {player}!",
+        "end": true
+      }
+    }
+  }
+]

@@ -1,0 +1,265 @@
+[
+  {
+    "id": "kaito_ev3",
+    "npc": "kaito",
+    "priority": 100,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "kaito", "op": "gte", "value": 60 },
+      { "type": "eventCompleted", "event": "kaito_ev2", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "kaito",
+        "expression": "neutral",
+        "text": "Yo {player}, catch your breath with me a second. Everybody sees the grin, right? Truth is, after I sprained my ankle last spring, I almost quit track.",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Training with you this week reminded me why I love running—it's way better when you've got a teammate pushing beside you!",
+        "choices": [
+          {
+            "text": "Anytime, Kaito! Let's crush our personal records together!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 12 },
+              { "type": "stat", "stat": "happiness", "delta": 8 },
+              { "type": "stat", "stat": "reputation", "delta": 5 },
+              { "type": "completeEvent", "event": "kaito_ev3" },
+              { "type": "setFlag", "flag": "kaito_teammate", "value": true }
+            ],
+            "next": "crush"
+          },
+          {
+            "text": "You've got the best determination in the school.",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 10 },
+              { "type": "stat", "stat": "happiness", "delta": 6 },
+              { "type": "completeEvent", "event": "kaito_ev3" },
+              { "type": "setFlag", "flag": "kaito_teammate", "value": true }
+            ],
+            "next": "det"
+          }
+        ]
+      },
+      "crush": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "YES!! That's the fire I'm talking about! You're officially my number-one training partner, {player}!",
+        "end": true
+      },
+      "det": {
+        "speaker": "kaito",
+        "expression": "embarrassed",
+        "text": "Haha, don't make me blush out here on the track! Seriously though—thanks for having my back.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "kaito_ev2",
+    "npc": "kaito",
+    "priority": 95,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "kaito", "op": "gte", "value": 40 },
+      { "type": "eventCompleted", "event": "kaito_ev1", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "{player}! We're testing baton handoffs for the festival exhibition relay. Wanna try a practice lap?",
+        "choices": [
+          {
+            "text": "Hand me the baton—full speed!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 10 },
+              { "type": "stat", "stat": "reputation", "delta": 6 },
+              { "type": "stat", "stat": "energy", "delta": -5 },
+              { "type": "completeEvent", "event": "kaito_ev2" }
+            ],
+            "next": "fast"
+          },
+          {
+            "text": "I'll time your splits and coach your turns!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 8 },
+              { "type": "stat", "stat": "happiness", "delta": 5 },
+              { "type": "completeEvent", "event": "kaito_ev2" }
+            ],
+            "next": "coach"
+          }
+        ]
+      },
+      "fast": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "WHOA! Clean handoff and a blistering finish! Class 2-A's gonna cheer loud for us!",
+        "end": true
+      },
+      "coach": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Shaved half a second off my corner! You've got serious coaching instincts, {player}!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "kaito_ev1",
+    "npc": "kaito",
+    "priority": 90,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "kaito", "op": "gte", "value": 20 }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Hey {player}! Ready for a friendly 50-meter dash challenge? No pressure—just for the thrill!",
+        "choices": [
+          {
+            "text": "Bring it on! On your mark!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 9 },
+              { "type": "stat", "stat": "reputation", "delta": 4 },
+              { "type": "stat", "stat": "happiness", "delta": 4 },
+              { "type": "completeEvent", "event": "kaito_ev1" }
+            ],
+            "next": "dash"
+          },
+          {
+            "text": "Let's warm up with stretches first!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 7 },
+              { "type": "stat", "stat": "happiness", "delta": 4 },
+              { "type": "completeEvent", "event": "kaito_ev1" }
+            ],
+            "next": "stretch"
+          }
+        ]
+      },
+      "dash": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Whoa, you kept right on my heels! Drop by the track at 15:00 anytime for a workout!",
+        "end": true
+      },
+      "stretch": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Smart move! Good warmups prevent injuries. You think like a real athlete!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "kaito_track",
+    "npc": "kaito",
+    "priority": 45,
+    "conditions": [
+      { "type": "location", "is": "entrance" },
+      { "type": "period", "is": ["club_free", "after_school"] }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Nothing beats afternoon laps under the cherry blossoms! Wanna train on the track with me, {player}?",
+        "choices": [
+          {
+            "text": "You bet! Keep pushing me!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 4 },
+              { "type": "stat", "stat": "reputation", "delta": 2 }
+            ],
+            "next": "yes"
+          },
+          {
+            "text": "I'll cheer you on from the bleachers!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 3 }
+            ],
+            "next": "cheer"
+          }
+        ]
+      },
+      "yes": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Step onto the track lane and press E whenever you're ready for a full training session!",
+        "end": true
+      },
+      "cheer": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Haha, watch this sprint then! One lap, coming right up!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "kaito_default",
+    "npc": "kaito",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Hey {player}! Keeping your energy up today?",
+        "choices": [
+          {
+            "text": "Feeling energized and ready!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 2 }
+            ],
+            "next": "good"
+          },
+          {
+            "text": "Got any training advice?",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 3 },
+              { "type": "stat", "stat": "reputation", "delta": 2 }
+            ],
+            "next": "tip"
+          },
+          {
+            "text": "Catch you on the track!",
+            "effects": [
+              { "type": "friendship", "npc": "kaito", "delta": 1 }
+            ],
+            "next": "bye"
+          }
+        ]
+      },
+      "good": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Awesome! Don't forget to refuel at the cafeteria if you run low!",
+        "end": true
+      },
+      "tip": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "Eat a good egg sandwich before sports—gives you the stamina to push through!",
+        "end": true
+      },
+      "bye": {
+        "speaker": "kaito",
+        "expression": "happy",
+        "text": "See ya, {player}!",
+        "end": true
+      }
+    }
+  }
+]

@@ -1,0 +1,259 @@
+[
+  {
+    "id": "sakura_ev3",
+    "npc": "sakura",
+    "priority": 100,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "sakura", "op": "gte", "value": 60 },
+      { "type": "eventCompleted", "event": "sakura_ev2", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "{player}, I am so proud of how much you've brought Class 2-A together this week. Every student has smiled brighter since you arrived.",
+        "choices": [
+          {
+            "text": "Thank you, Ms. Sakura. Your guidance helped so much!",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 10 },
+              { "type": "stat", "stat": "reputation", "delta": 8 },
+              { "type": "stat", "stat": "knowledge", "delta": 6 },
+              { "type": "completeEvent", "event": "sakura_ev3" }
+            ],
+            "next": "proud"
+          },
+          {
+            "text": "Everyone in Class 2-A made it easy to feel at home.",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 10 },
+              { "type": "stat", "stat": "happiness", "delta": 8 },
+              { "type": "stat", "stat": "reputation", "delta": 6 },
+              { "type": "completeEvent", "event": "sakura_ev3" }
+            ],
+            "next": "home"
+          }
+        ]
+      },
+      "proud": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Keep dreaming big, {player}. I can't wait to see how you shine at the Sakura Festival!",
+        "end": true
+      },
+      "home": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "That kindness is exactly what makes Sakura Academy special. Well done, {player}.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "sakura_ev2",
+    "npc": "sakura",
+    "priority": 95,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "sakura", "op": "gte", "value": 40 },
+      { "type": "eventCompleted", "event": "sakura_ev1", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "neutral",
+        "text": "{player}, you've been showing wonderful dedication. Would you like to help review a bonus enrichment worksheet?",
+        "choices": [
+          {
+            "text": "Yes! I'd love the extra challenge.",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 8 },
+              { "type": "stat", "stat": "knowledge", "delta": 10 },
+              { "type": "stat", "stat": "reputation", "delta": 4 },
+              { "type": "completeEvent", "event": "sakura_ev2" }
+            ],
+            "next": "accept"
+          },
+          {
+            "text": "Sure, can you walk me through the tricky part?",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 8 },
+              { "type": "stat", "stat": "knowledge", "delta": 8 },
+              { "type": "stat", "stat": "happiness", "delta": 4 },
+              { "type": "completeEvent", "event": "sakura_ev2" }
+            ],
+            "next": "walk"
+          }
+        ]
+      },
+      "accept": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Splendid work! You grasp new concepts remarkably quickly.",
+        "end": true
+      },
+      "walk": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Asking thoughtful questions is the heart of true learning. Let's go step by step!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "sakura_ev1",
+    "npc": "sakura",
+    "priority": 90,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "sakura", "op": "gte", "value": 20 }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Hello, {player}. Settling into a new school can feel overwhelming at first. How are you balancing classes and friendships?",
+        "choices": [
+          {
+            "text": "I want to excel academically this week.",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 8 },
+              { "type": "stat", "stat": "knowledge", "delta": 6 },
+              { "type": "giveItem", "item": "textbook", "qty": 1 },
+              { "type": "completeEvent", "event": "sakura_ev1" }
+            ],
+            "next": "study"
+          },
+          {
+            "text": "I'm enjoying meeting everyone and joining activities!",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 8 },
+              { "type": "stat", "stat": "happiness", "delta": 6 },
+              { "type": "giveItem", "item": "textbook", "qty": 1 },
+              { "type": "completeEvent", "event": "sakura_ev1" }
+            ],
+            "next": "social"
+          }
+        ]
+      },
+      "study": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Here—please take this Study Guide Textbook. Keeping it in your bag will make library studying even more effective!",
+        "end": true
+      },
+      "social": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Wonderful! Friendships are treasured lessons too. Here's a Study Guide Textbook to support your studies whenever you visit the library.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "sakura_high_academics",
+    "npc": "sakura",
+    "priority": 45,
+    "conditions": [
+      { "type": "stat", "stat": "knowledge", "op": "gte", "value": 60 }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Your recent classwork has been exemplary, {player}! Keep up that steady rhythm and you'll ace every challenge.",
+        "choices": [
+          {
+            "text": "Thank you! I'll keep studying hard.",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 4 },
+              { "type": "stat", "stat": "knowledge", "delta": 2 }
+            ],
+            "next": "end1"
+          },
+          {
+            "text": "I want to make time for friends too.",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 3 }
+            ],
+            "next": "end2"
+          }
+        ]
+      },
+      "end1": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Wonderful diligence. Just remember to rest and eat lunch too!",
+        "end": true
+      },
+      "end2": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "A balanced heart makes for the happiest school memories.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "sakura_default",
+    "npc": "sakura",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "sakura",
+        "expression": "neutral",
+        "text": "Welcome, {player}. Is there anything I can help you with today?",
+        "choices": [
+          {
+            "text": "Could I get a quick academic tip?",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 3 },
+              { "type": "stat", "stat": "knowledge", "delta": 3 }
+            ],
+            "next": "tip"
+          },
+          {
+            "text": "When is the Sakura Festival?",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 2 }
+            ],
+            "next": "fest"
+          },
+          {
+            "text": "Just saying hello, Ms. Sakura!",
+            "effects": [
+              { "type": "friendship", "npc": "sakura", "delta": 2 },
+              { "type": "stat", "stat": "happiness", "delta": 2 }
+            ],
+            "next": "hi"
+          }
+        ]
+      },
+      "tip": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Step up to your desk during morning, midday, or afternoon class periods to attend lessons—and visit the library to deepen your knowledge!",
+        "end": true
+      },
+      "fest": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "The Sakura Festival is on Day 7! We'll also hold a quick class quiz on Day 5 morning, and festival preparation sessions on Days 4 through 6.",
+        "end": true
+      },
+      "hi": {
+        "speaker": "sakura",
+        "expression": "happy",
+        "text": "Have a lovely day, {player}!",
+        "end": true
+      }
+    }
+  }
+]

@@ -1,0 +1,262 @@
+[
+  {
+    "id": "yuki_ev3",
+    "npc": "yuki",
+    "priority": 100,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "yuki", "op": "gte", "value": 60 },
+      { "type": "eventCompleted", "event": "yuki_ev2", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "yuki",
+        "expression": "embarrassed",
+        "text": "Hey, {player}... can I be totally honest? When you moved away in middle school, I worried we'd drift apart.",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Now that we're in Class 2-A together, every single day feels brighter. Promise we'll keep making memories like this?",
+        "choices": [
+          {
+            "text": "I promise, Yuki. Best friends forever.",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 12 },
+              { "type": "stat", "stat": "happiness", "delta": 10 },
+              { "type": "completeEvent", "event": "yuki_ev3" },
+              { "type": "setFlag", "flag": "yuki_promise", "value": true }
+            ],
+            "next": "promise"
+          },
+          {
+            "text": "Only if you save me a spot on the rooftop!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 10 },
+              { "type": "stat", "stat": "happiness", "delta": 8 },
+              { "type": "completeEvent", "event": "yuki_ev3" },
+              { "type": "setFlag", "flag": "yuki_promise", "value": true }
+            ],
+            "next": "rooftop"
+          }
+        ]
+      },
+      "promise": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Hehe, pinkie promise locked in! Wait till you see how fun the Sakura Festival is going to be!",
+        "end": true
+      },
+      "rooftop": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Deal! The sunny bench by the fence is officially our headquarters!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "yuki_ev2",
+    "npc": "yuki",
+    "priority": 95,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "yuki", "op": "gte", "value": 40 },
+      { "type": "eventCompleted", "event": "yuki_ev1", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "yuki",
+        "expression": "surprised",
+        "text": "{player}! Catch! Wait—sorry, I almost dropped two strawberry milks juggling them!",
+        "choices": [
+          {
+            "text": "Smooth catch! Thanks for thinking of me.",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 10 },
+              { "type": "stat", "stat": "energy", "delta": 10 },
+              { "type": "stat", "stat": "happiness", "delta": 6 },
+              { "type": "completeEvent", "event": "yuki_ev2" }
+            ],
+            "next": "thanks"
+          },
+          {
+            "text": "Still clumsy as ever, Yuki!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 7 },
+              { "type": "stat", "stat": "happiness", "delta": 5 },
+              { "type": "completeEvent", "event": "yuki_ev2" }
+            ],
+            "next": "tease"
+          }
+        ]
+      },
+      "thanks": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Of course! Nothing beats a cold drink and a warm breeze after classes.",
+        "end": true
+      },
+      "tease": {
+        "speaker": "yuki",
+        "expression": "embarrassed",
+        "text": "Hey!! That was an intentional trick pass, thank you very much! Haha, drink up!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "yuki_ev1",
+    "npc": "yuki",
+    "priority": 90,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "yuki", "op": "gte", "value": 20 }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Remember when we used to race to the corner bakery for melon bread? The cafeteria here makes them almost just as crispy!",
+        "choices": [
+          {
+            "text": "Let's share lunch together soon!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 8 },
+              { "type": "stat", "stat": "happiness", "delta": 6 },
+              { "type": "completeEvent", "event": "yuki_ev1" }
+            ],
+            "next": "lunch"
+          },
+          {
+            "text": "You always ate the crusty half first!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 7 },
+              { "type": "stat", "stat": "happiness", "delta": 5 },
+              { "type": "completeEvent", "event": "yuki_ev1" }
+            ],
+            "next": "crust"
+          }
+        ]
+      },
+      "lunch": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Yes!! Meet me in the cafeteria at noon—I'll save us the best table!",
+        "end": true
+      },
+      "crust": {
+        "speaker": "yuki",
+        "expression": "embarrassed",
+        "text": "Wha—you remember that?! Well, the sugary top IS the best part!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "yuki_rooftop",
+    "npc": "yuki",
+    "priority": 45,
+    "conditions": [
+      { "type": "location", "is": "rooftop" }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Look at the clouds from up here, {player}! The rooftop is my favorite spot in the whole school.",
+        "choices": [
+          {
+            "text": "Let's watch the cherry blossoms blow by.",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 4 },
+              { "type": "stat", "stat": "happiness", "delta": 5 }
+            ],
+            "next": "chill"
+          },
+          {
+            "text": "Race you to the vending machine!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 3 }
+            ],
+            "next": "race"
+          }
+        ]
+      },
+      "chill": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Ahhh, so relaxing. Whenever you're tired, come hang out up here with me!",
+        "end": true
+      },
+      "race": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Oh, you're ON! Loser buys strawberry milk!",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "yuki_default",
+    "npc": "yuki",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Yo, {player}! Having fun exploring Sakura Academy?",
+        "choices": [
+          {
+            "text": "Definitely! Everyone here is super welcoming.",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 3 }
+            ],
+            "next": "fun"
+          },
+          {
+            "text": "Any rumors about the Sakura Festival?",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 3 },
+              { "type": "stat", "stat": "reputation", "delta": 2 }
+            ],
+            "next": "fest"
+          },
+          {
+            "text": "Catch you later, Yuki!",
+            "effects": [
+              { "type": "friendship", "npc": "yuki", "delta": 1 }
+            ],
+            "next": "later"
+          }
+        ]
+      },
+      "fun": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Right?! I knew you'd fit right in on day one!",
+        "end": true
+      },
+      "fest": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "Word is Class 2-A is setting up a sakura tea stall! Let's help Aiko prepare on Days 4 to 6!",
+        "end": true
+      },
+      "later": {
+        "speaker": "yuki",
+        "expression": "happy",
+        "text": "See ya around, {player}!",
+        "end": true
+      }
+    }
+  }
+]

@@ -1,0 +1,261 @@
+[
+  {
+    "id": "ren_ev3",
+    "npc": "ren",
+    "priority": 100,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "ren", "op": "gte", "value": 60 },
+      { "type": "eventCompleted", "event": "ren_ev2", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "{player}... I finished a small watercolor sketch of the classroom windows at golden hour. I wanted you to be the first to see it.",
+        "next": "n2"
+      },
+      "n2": {
+        "speaker": "ren",
+        "expression": "embarrassed",
+        "text": "Usually I keep to myself, because noise wears me out. But being around you feels... calm. Like a quiet afternoon.",
+        "choices": [
+          {
+            "text": "This sketch is breathtaking, Ren. You should display it at the festival!",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 12 },
+              { "type": "stat", "stat": "happiness", "delta": 8 },
+              { "type": "completeEvent", "event": "ren_ev3" },
+              { "type": "setFlag", "flag": "ren_art_shared", "value": true }
+            ],
+            "next": "art"
+          },
+          {
+            "text": "I'm glad you feel comfortable around me.",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 10 },
+              { "type": "stat", "stat": "happiness", "delta": 8 },
+              { "type": "completeEvent", "event": "ren_ev3" },
+              { "type": "setFlag", "flag": "ren_art_shared", "value": true }
+            ],
+            "next": "calm"
+          }
+        ]
+      },
+      "art": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "...Maybe I will. If you're standing beside me at the festival, I don't think I'll mind the crowd.",
+        "end": true
+      },
+      "calm": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "Thank you, {player}. Having a friend like you made this week mean a lot to me.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ren_ev2",
+    "npc": "ren",
+    "priority": 95,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "ren", "op": "gte", "value": 40 },
+      { "type": "eventCompleted", "event": "ren_ev1", "is": true }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "This literature essay is trickier than usual. Two different translations interpret the final poem in opposite ways.",
+        "choices": [
+          {
+            "text": "Let's read both lines side by side and unpack them.",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 10 },
+              { "type": "stat", "stat": "knowledge", "delta": 7 },
+              { "type": "completeEvent", "event": "ren_ev2" }
+            ],
+            "next": "solve"
+          },
+          {
+            "text": "What does the poem feel like to you personally?",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 9 },
+              { "type": "stat", "stat": "knowledge", "delta": 4 },
+              { "type": "stat", "stat": "happiness", "delta": 4 },
+              { "type": "completeEvent", "event": "ren_ev2" }
+            ],
+            "next": "feel"
+          }
+        ]
+      },
+      "solve": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "Sharp eye, {player}. That connects the whole chapter cleanly. I appreciate your help.",
+        "end": true
+      },
+      "feel": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "Huh... nobody ever asks how it feels, only what the exam answer is. That actually unlocks the whole essay.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ren_ev1",
+    "npc": "ren",
+    "priority": 90,
+    "once": true,
+    "conditions": [
+      { "type": "friendship", "npc": "ren", "op": "gte", "value": 20 }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "ren",
+        "expression": "surprised",
+        "text": "Oh—careful, that's not a textbook. It's my sketchbook of the town's old train station and sakura trees.",
+        "choices": [
+          {
+            "text": "Whoa, the shading on these trees is amazing!",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 9 },
+              { "type": "stat", "stat": "happiness", "delta": 4 },
+              { "type": "completeEvent", "event": "ren_ev1" }
+            ],
+            "next": "praise"
+          },
+          {
+            "text": "Sorry! I didn't mean to peek.",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 6 },
+              { "type": "completeEvent", "event": "ren_ev1" }
+            ],
+            "next": "polite"
+          }
+        ]
+      },
+      "praise": {
+        "speaker": "ren",
+        "expression": "embarrassed",
+        "text": "...Thanks. I just like capturing quiet moments before they change. Maybe I'll show you another page sometime.",
+        "end": true
+      },
+      "polite": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "It's fine. You're respectful about it—I don't mind if it's you, {player}.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ren_library",
+    "npc": "ren",
+    "priority": 45,
+    "conditions": [
+      { "type": "location", "is": "library" }
+    ],
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "The third shelf from the right has the best essays on local history. Need a book recommendation, {player}?",
+        "choices": [
+          {
+            "text": "Yes, please! Tell me your favorite.",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 4 },
+              { "type": "stat", "stat": "knowledge", "delta": 3 }
+            ],
+            "next": "rec"
+          },
+          {
+            "text": "Mind if I sit quietly and study nearby?",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 4 },
+              { "type": "stat", "stat": "happiness", "delta": 2 }
+            ],
+            "next": "sit"
+          }
+        ]
+      },
+      "rec": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "Try 'Seasons of the Hilltop'. Short chapters, vivid imagery—worth every page.",
+        "end": true
+      },
+      "sit": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "Not at all. Comfortable silence is rare.",
+        "end": true
+      }
+    }
+  },
+  {
+    "id": "ren_default",
+    "npc": "ren",
+    "priority": 10,
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "...Hey, {player}. Taking a break from the bustle?",
+        "choices": [
+          {
+            "text": "What are you reading today?",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 3 },
+              { "type": "stat", "stat": "knowledge", "delta": 2 }
+            ],
+            "next": "book"
+          },
+          {
+            "text": "Just wanted to check in on you.",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 3 },
+              { "type": "stat", "stat": "happiness", "delta": 2 }
+            ],
+            "next": "check"
+          },
+          {
+            "text": "I'll leave you to your chapter!",
+            "effects": [
+              { "type": "friendship", "npc": "ren", "delta": 1 }
+            ],
+            "next": "bye"
+          }
+        ]
+      },
+      "book": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "A collection of essays on architecture and light. Surprisingly relaxing.",
+        "end": true
+      },
+      "check": {
+        "speaker": "ren",
+        "expression": "happy",
+        "text": "...That's thoughtful of you, {player}. I'm doing well.",
+        "end": true
+      },
+      "bye": {
+        "speaker": "ren",
+        "expression": "neutral",
+        "text": "See you later.",
+        "end": true
+      }
+    }
+  }
+]

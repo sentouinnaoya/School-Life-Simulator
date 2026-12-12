@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "id": "sandwich",
+      "name": "Egg Salad Sandwich",
+      "description": "Soft Japanese shokupan sandwich from the cafeteria. Restores 25 Energy and +4 Happiness.",
+      "type": "food",
+      "price": 200,
+      "energyRestore": 25,
+      "happinessRestore": 4,
+      "icon": "/assets/items/sandwich.png"
+    },
+    {
+      "id": "milk",
+      "name": "Strawberry Milk",
+      "description": "Sweet chilled milk carton from the vending machine. Restores 10 Energy and +2 Happiness.",
+      "type": "food",
+      "price": 100,
+      "energyRestore": 10,
+      "happinessRestore": 2,
+      "icon": "/assets/items/milk.png"
+    },
+    {
+      "id": "melon_bread",
+      "name": "Melon Bread",
+      "description": "Warm crispy-crust melonpan, a Sakura Academy favorite. Restores 15 Energy and +5 Happiness.",
+      "type": "food",
+      "price": 150,
+      "energyRestore": 15,
+      "happinessRestore": 5,
+      "icon": "/assets/items/melon_bread.png"
+    },
+    {
+      "id": "textbook",
+      "name": "Study Guide Textbook",
+      "description": "Helpful study companion. Boosts Knowledge gained from library studying by +50% while owned.",
+      "type": "study",
+      "price": 400,
+      "icon": "/assets/items/textbook.png"
+    },
+    {
+      "id": "notebook",
+      "name": "Class Notebook",
+      "description": "Clean lined notebook required for completing class assignments.",
+      "type": "quest",
+      "price": 150,
+      "icon": "/assets/items/notebook.png"
+    },
+    {
+      "id": "gift_cookies",
+      "name": "Sakura Cookie Box",
+      "description": "Delicate cherry-blossom cookies tied with ribbon. Give to a classmate or teacher for +8 Friendship.",
+      "type": "gift",
+      "price": 300,
+      "friendshipBoost": 8,
+      "icon": "/assets/items/gift_cookies.png"
+    }
+  ]
+}
