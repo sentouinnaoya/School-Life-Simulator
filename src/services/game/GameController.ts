@@ -1,6 +1,12 @@
 import { DAILY_ALLOWANCE, MAX_DAYS } from '@/constants/game';
 import type { AppStore } from '@/store';
-import { replaceGameState, setPlayerLocation, setPlayerPosition } from '@/store/gameSlice';
+import {
+  recordUnlockedEnding,
+  replaceGameState,
+  setPlayerLocation,
+  setPlayerPosition,
+  startNewGame,
+} from '@/store/gameSlice';
 import {
   closeDialogue,
   dismissToast,
@@ -23,9 +29,11 @@ import {
   selectDialogueForNpc,
 } from '@/game/systems/DialogueSystem';
 import { applyEffects } from '@/game/systems/effects';
+import { computeEnding } from '@/game/systems/EndingSystem';
+import { findTriggeredEvents, type EventTriggerContext } from '@/game/systems/EventSystem';
 import { resolveNpcPlacements } from '@/game/systems/ScheduleSystem';
 import { accumulateWalkTime, advanceTime, startNextDay } from '@/game/systems/TimeSystem';
-import type { AnyNpcId, GameSave, InteractionPrompt, NpcId } from '@/types/game';
+import type { AnyNpcId, GameEventDefinition, GameSave, InteractionPrompt, NpcId } from '@/types/game';
 
 let toastSeq = 1;
 
@@ -34,6 +42,7 @@ export class GameController {
   private readonly bridge: GameEventBridge;
   private unsubs: Array<() => void> = [];
   private walkRemainderMs = 0;
+  private eventQueue: GameEventDefinition[] = [];
 
   constructor(store: AppStore, bridge: GameEventBridge) {
     this.store = store;
@@ -49,6 +58,7 @@ export class GameController {
       this.bridge.on('location:entered', ({ locationId }) => {
         this.store.dispatch(setPlayerLocation({ location: locationId }));
         this.syncNpcSchedules();
+        this.checkAndQueueEvents('enterLocation', { location: locationId });
       }),
       this.bridge.on('player:moved', ({ position }) => {
         this.store.dispatch(setPlayerPosition(position));
@@ -189,8 +199,11 @@ export class GameController {
     }
 
     this.store.dispatch(setActiveModal(null));
-    this.store.dispatch(setInspectMessage(res.resultText));
     this.syncNpcSchedules();
+    const hadEvent = this.checkAndQueueEvents('activityComplete', { activityId });
+    if (!hadEvent) {
+      this.store.dispatch(setInspectMessage(res.resultText));
+    }
   }
 
   runEveningActivity(activityId: 'evening_study' | 'evening_relax'): void {
@@ -301,8 +314,7 @@ export class GameController {
 
     const triggerEnding = this.commitEffects(node.effects);
     if (triggerEnding) {
-      this.store.dispatch(closeDialogue());
-      this.store.dispatch(openEnding('balanced_school_life'));
+      this.triggerEndingFlow();
       return;
     }
 
@@ -368,6 +380,72 @@ export class GameController {
 
     this.bridge.emit('world:unfreeze');
     this.syncNpcSchedules();
+    this.drainEventQueue();
+  }
+
+  triggerEndingFlow(): void {
+    const state = this.getState();
+    const { endingId } = computeEnding(state);
+    this.store.dispatch(recordUnlockedEnding(endingId));
+    this.store.dispatch(closeDialogue());
+    this.store.dispatch(openEnding(endingId));
+    this.bridge.emit('world:freeze');
+    this.bridge.emit('sfx:play', { id: 'bell' });
+  }
+
+  restartNewWeek(): void {
+    const prev = this.getState();
+    this.eventQueue = [];
+    this.store.dispatch(
+      startNewGame({
+        name: prev.player.name,
+        appearance: prev.player.appearance,
+        unlockedEndings: prev.unlockedEndings,
+      }),
+    );
+    this.store.dispatch(setActiveModal(null));
+    this.bridge.emit('world:unfreeze');
+    this.bridge.emit('world:loadLocation', { locationId: 'entrance', spawnId: 'default' });
+  }
+
+  checkAndQueueEvents(
+    trigger: GameEventDefinition['trigger'],
+    ctx: EventTriggerContext = {},
+  ): boolean {
+    const matched = findTriggeredEvents(this.getState(), trigger, ctx);
+    if (matched.length === 0) return false;
+    for (const ev of matched) {
+      if (!this.eventQueue.some((q) => q.id === ev.id)) {
+        this.eventQueue.push(ev);
+      }
+    }
+    this.drainEventQueue();
+    return true;
+  }
+
+  private drainEventQueue(): void {
+    const ui = this.store.getState().ui;
+    if (ui.dialogue || ui.activeModal === 'ending' || ui.activeModal === 'evening') return;
+    const next = this.eventQueue.shift();
+    if (!next) return;
+
+    if (next.effects?.length) {
+      this.commitEffects(next.effects);
+    }
+    if (next.dialogueId) {
+      this.startDialogueById(next.dialogueId, undefined, next.id);
+    } else {
+      const state = this.getState();
+      if (!state.completedEvents.includes(next.id)) {
+        this.store.dispatch(
+          replaceGameState({
+            ...state,
+            completedEvents: [...state.completedEvents, next.id],
+          }),
+        );
+      }
+      this.drainEventQueue();
+    }
   }
 
   private commitEffects(effects?: Parameters<typeof applyEffects>[1]): boolean {

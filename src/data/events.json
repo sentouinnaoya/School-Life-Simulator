@@ -1,0 +1,117 @@
+{
+  "events": [
+    {
+      "id": "first_day_school",
+      "title": "First Day at Sakura Academy",
+      "trigger": "enterLocation",
+      "location": "entrance",
+      "conditions": [
+        { "type": "day", "op": "eq", "value": 1 }
+      ],
+      "once": true,
+      "priority": 100,
+      "dialogueId": "ev_first_day"
+    },
+    {
+      "id": "first_classroom_interaction",
+      "title": "Welcome to Class 2-A",
+      "trigger": "enterLocation",
+      "location": "classroom",
+      "conditions": [
+        { "type": "day", "op": "eq", "value": 1 }
+      ],
+      "once": true,
+      "priority": 95,
+      "dialogueId": "ev_first_class"
+    },
+    {
+      "id": "lunch_with_classmate",
+      "title": "Lunch with Classmates",
+      "trigger": "enterLocation",
+      "location": "cafeteria",
+      "conditions": [
+        { "type": "period", "is": ["lunch"] },
+        {
+          "type": "any",
+          "of": [
+            { "type": "friendship", "npc": "yuki", "op": "gte", "value": 20 },
+            { "type": "friendship", "npc": "aiko", "op": "gte", "value": 20 },
+            { "type": "friendship", "npc": "kaito", "op": "gte", "value": 20 }
+          ]
+        }
+      ],
+      "once": true,
+      "priority": 85,
+      "dialogueId": "ev_lunch_buddy"
+    },
+    {
+      "id": "study_session",
+      "title": "After-School Study Session",
+      "trigger": "enterLocation",
+      "location": "library",
+      "conditions": [
+        { "type": "period", "is": ["club_free", "after_school"] },
+        {
+          "type": "any",
+          "of": [
+            { "type": "friendship", "npc": "aiko", "op": "gte", "value": 25 },
+            { "type": "friendship", "npc": "ren", "op": "gte", "value": 25 }
+          ]
+        }
+      ],
+      "once": true,
+      "priority": 85,
+      "dialogueId": "ev_study_session"
+    },
+    {
+      "id": "festival_prep_intro",
+      "title": "Sakura Festival Preparation Kickoff",
+      "trigger": "enterLocation",
+      "location": "classroom",
+      "conditions": [
+        { "type": "day", "op": "gte", "value": 4 },
+        { "type": "day", "op": "lte", "value": 6 }
+      ],
+      "once": true,
+      "priority": 90,
+      "dialogueId": "ev_festival_prep_intro"
+    },
+    {
+      "id": "day5_midterm_quiz",
+      "title": "Day 5 Midterm Quiz",
+      "trigger": "enterLocation",
+      "location": "classroom",
+      "conditions": [
+        { "type": "day", "op": "eq", "value": 5 },
+        { "type": "period", "is": ["morning_class", "late_morning_class"] }
+      ],
+      "once": true,
+      "priority": 98,
+      "dialogueId": "ev_day5_quiz"
+    },
+    {
+      "id": "sports_challenge",
+      "title": "Track Sprint Showcase",
+      "trigger": "activityComplete",
+      "activityId": "sports_training",
+      "conditions": [
+        { "type": "day", "op": "gte", "value": 2 }
+      ],
+      "once": true,
+      "priority": 80,
+      "dialogueId": "ev_sports_challenge"
+    },
+    {
+      "id": "sakura_festival_finale",
+      "title": "The Sakura Festival",
+      "trigger": "enterLocation",
+      "location": "entrance",
+      "conditions": [
+        { "type": "day", "op": "eq", "value": 7 }
+      ],
+      "once": true,
+      "priority": 120,
+      "dialogueId": "ev_sakura_festival"
+    }
+  ]
+}

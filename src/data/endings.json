@@ -1,0 +1,39 @@
+{
+  "endings": [
+    {
+      "id": "best_friends",
+      "title": "Best Friends Under the Blossoms",
+      "subtitle": "An unbreakable bond forged at Sakura Academy",
+      "badge": "★ BEST FRIENDS ENDING",
+      "epilogue": "As sunset bathed the courtyard in warm rose light, you and {partner} stood beneath the blooming cherry trees, laughing over everything this first week brought. You came to Sakura Academy as a transfer student, and left the festival with a friend for life."
+    },
+    {
+      "id": "academic_excellence",
+      "title": "Academic Excellence",
+      "subtitle": "Top honor student of Year 2, Class A",
+      "badge": "★ ACADEMIC EXCELLENCE ENDING",
+      "epilogue": "Ms. Sakura announced your name at the festival closing assembly to warm applause. Through steady classes, library focus, and a shining midterm quiz, {player} proved that dreaming big and working hard can open every door."
+    },
+    {
+      "id": "popular_student",
+      "title": "Star of Sakura Academy",
+      "subtitle": "Beloved classmate and festival organizer",
+      "badge": "★ POPULAR STUDENT ENDING",
+      "epilogue": "Class 2-A's Sakura Tea Booth drew smiling crowds all afternoon! Everywhere you walked across the courtyard, classmates waved and called out {player}'s name. In just seven days, you became the cheerful heart of the school."
+    },
+    {
+      "id": "balanced_school_life",
+      "title": "Balanced School Life",
+      "subtitle": "Studies, friendships, and cherished daily moments",
+      "badge": "★ BALANCED SCHOOL LIFE ENDING",
+      "epilogue": "Between sunlit lessons, library chats, rooftop breezes, and lively festival stalls, {player} embraced every side of Sakura Academy. As cherry petals drifted over the gates, you knew the rest of the school year would be just as bright."
+    },
+    {
+      "id": "ordinary_week",
+      "title": "A Peaceful First Week",
+      "subtitle": "Quiet footsteps into a new chapter",
+      "badge": "✿ FIRST WEEK COMPLETE",
+      "epilogue": "Your first week at Sakura Academy passed in a gentle spring breeze. Though there are still many stories, friendships, and classrooms left to explore, {player} smiled looking back at the sakura-lined gate—ready to try an even bolder week next time."
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { GameHud } from '@/components/hud/GameHud';
 import { DialogueBox } from '@/components/dialogue/DialogueBox';
 import { ActivityMenu } from '@/components/activity/ActivityMenu';
 import { EveningScreen } from '@/components/evening/EveningScreen';
+import { EndingScreen } from '@/components/ending/EndingScreen';
 import { GameController } from '@/services/game/GameController';
 import { useAppDispatch, useAppSelector, useAppStore } from '@/store/hooks';
 import { setSettings } from '@/store/settingsSlice';
@@ -22,6 +23,7 @@ export function GameRoot() {
   const player = useAppSelector((s) => s.game.save.player);
   const dialogue = useAppSelector((s) => s.ui.dialogue);
   const activeModal = useAppSelector((s) => s.ui.activeModal);
+  const activeEnding = useAppSelector((s) => s.ui.activeEnding);
   const inspectMessage = useAppSelector((s) => s.ui.inspectMessage);
 
   useEffect(() => {
@@ -64,6 +66,13 @@ export function GameRoot() {
           onPerformEveningActivity={(id) => controller.runEveningActivity(id)}
           onMessageFriend={(npcId) => controller.messageFriendInEvening(npcId)}
           onSleep={() => controller.sleepToNextDay()}
+        />
+      )}
+
+      {activeModal === 'ending' && activeEnding && (
+        <EndingScreen
+          endingId={activeEnding}
+          onPlayAgain={() => controller.restartNewWeek()}
         />
       )}
 
