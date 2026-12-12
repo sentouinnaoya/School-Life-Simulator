@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blush: #FDF1EE;
+  --color-sakura: #EE8FA3;
+  --color-sakura-deep: #D96B84;
+  --color-navy: #2B3652;
+  --color-navy-dark: #1B2236;
+  --color-cream: #FFF6EC;
+  --color-honey: #C89B62;
+  --color-slate: #2F5D4A;
+  --color-leaf: #6FCF6A;
+  --color-campus: #4F8F4A;
+  --color-stone: #E8DCC4;
+  --color-gold: #E2B85C;
+
+  --font-sans: var(--font-m-plus-rounded), ui-rounded, system-ui, sans-serif;
+  --font-display: var(--font-kaushan), cursive;
+  --font-hand: var(--font-caveat), cursive;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #FDF1EE;
+  color: #2B3652;
+  font-family: var(--font-sans);
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(14vw, 108vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+.sakura-petal {
+  animation: petal-fall linear infinite;
+}
