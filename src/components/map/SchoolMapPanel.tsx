@@ -1,7 +1,10 @@
 'use client';
 
+import charactersData from '@/data/characters.json';
 import { useAppSelector } from '@/store/hooks';
 import type { LocationId } from '@/types/game';
+
+const SHORT_NAMES = new Map(charactersData.main.map((c) => [c.id, c.shortName]));
 
 interface SchoolMapPanelProps {
   onClose: () => void;
@@ -117,7 +120,7 @@ export function SchoolMapPanel({ onClose }: SchoolMapPanelProps) {
                         key={n.id}
                         className="rounded bg-white/90 px-1.5 py-0.5 text-[10px] font-bold text-navy shadow-xs"
                       >
-                        {n.name.split(' ')[0]}
+                        {SHORT_NAMES.get(n.id) ?? n.name}
                       </span>
                     ))}
                   </div>

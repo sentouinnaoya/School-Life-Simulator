@@ -121,7 +121,9 @@ export function EndingScreen({ endingId, onPlayAgain }: EndingScreenProps) {
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {save.npcs.map((n) => (
                 <div key={n.id} className="rounded-lg bg-blush p-2 text-center">
-                  <div className="text-xs font-bold text-navy">{n.name.split(' ')[0]}</div>
+                  <div className="text-xs font-bold text-navy">
+                    {charactersData.main.find((c) => c.id === n.id)?.shortName ?? n.name}
+                  </div>
                   <div className="text-sm font-black text-sakura-deep">{n.friendship}</div>
                   <div className="text-[10px] font-medium text-navy/75">
                     {getFriendshipTier(n.friendship).label}

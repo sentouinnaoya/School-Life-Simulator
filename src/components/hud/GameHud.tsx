@@ -133,7 +133,7 @@ export function GameHud({ onOpenModal, onGoEvening }: GameHudProps) {
       {toasts.length > 0 && (
         <div
           data-testid="hud-toasts"
-          className="pointer-events-none absolute top-36 right-4 z-30 flex flex-col items-end gap-2"
+          className="pointer-events-none fixed top-36 right-4 z-50 flex flex-col items-end gap-2"
         >
           {toasts.map((t) => (
             <div

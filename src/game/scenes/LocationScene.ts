@@ -518,8 +518,7 @@ export class LocationScene extends Phaser.Scene {
   }
 
   private handleResize(): void {
-    const bounds = this.cameras.main.getBounds();
-    this.updateCameraZoom(bounds.width, bounds.height);
+    this.updateCameraZoom(this.map.widthInPixels, this.map.heightInPixels);
   }
 
   private updateCameraZoom(mapW: number, mapH: number): void {
@@ -527,7 +526,11 @@ export class LocationScene extends Phaser.Scene {
     const vh = this.scale.height || 600;
     const fit = Math.min(vw / mapW, vh / mapH);
     const zoom = Math.max(2, Math.min(4, Math.ceil(fit)));
-    this.cameras.main.setZoom(zoom);
+    const cam = this.cameras.main;
+    cam.setZoom(zoom);
+    const padX = Math.max(0, (vw / zoom - mapW) / 2);
+    const padY = Math.max(0, (vh / zoom - mapH) / 2);
+    cam.setBounds(-padX, -padY, mapW + padX * 2, mapH + padY * 2);
   }
 
   private cleanup(): void {

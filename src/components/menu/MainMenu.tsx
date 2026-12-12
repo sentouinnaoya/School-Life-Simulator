@@ -62,7 +62,53 @@ export function MainMenu() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-blush px-4 py-8">
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#DCEEFB] via-[#FCE7EA] to-[#FDF1EE] px-4 py-8">
+      {/* Scenic Sakura Academy SVG Illustration Backdrop */}
+      <svg
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-72 w-full opacity-90"
+        viewBox="0 0 1200 280"
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+      >
+        <rect x="0" y="220" width="1200" height="60" fill="#7AB364" />
+        <polygon points="520,280 680,280 645,195 555,195" fill="#E6DAC5" />
+        {/* School Building */}
+        <rect x="330" y="95" width="540" height="125" rx="4" fill="#F3E6D3" stroke="#C48A6A" strokeWidth="3" />
+        <rect x="320" y="85" width="560" height="16" fill="#2B3652" />
+        <rect x="560" y="65" width="80" height="28" rx="4" fill="#F3E6D3" stroke="#2B3652" strokeWidth="3" />
+        <circle cx="600" cy="79" r="9" fill="#FFFFFF" stroke="#2B3652" strokeWidth="2.5" />
+        {[365, 425, 485, 675, 735, 795].map((wx) => (
+          <g key={wx}>
+            <rect x={wx} y="116" width="38" height="32" fill="#A8D4EC" stroke="#FFFFFF" strokeWidth="3" />
+            <rect x={wx} y="162" width="38" height="32" fill="#A8D4EC" stroke="#FFFFFF" strokeWidth="3" />
+          </g>
+        ))}
+        <rect x="565" y="162" width="70" height="58" fill="#8B5E39" />
+        <rect x="573" y="170" width="24" height="28" fill="#BFE0F0" />
+        <rect x="603" y="170" width="24" height="28" fill="#BFE0F0" />
+        {/* Blooming Cherry Blossom Trees */}
+        <g>
+          <rect x="135" y="165" width="22" height="75" fill="#7D5435" />
+          <circle cx="146" cy="135" r="58" fill="#EE8FA3" />
+          <circle cx="106" cy="148" r="42" fill="#F6B5C4" />
+          <circle cx="186" cy="145" r="44" fill="#FAD0DA" />
+        </g>
+        <g>
+          <rect x="1030" y="160" width="24" height="80" fill="#7D5435" />
+          <circle cx="1042" cy="128" r="62" fill="#EE8FA3" />
+          <circle cx="998" cy="145" r="45" fill="#F6B5C4" />
+          <circle cx="1084" cy="142" r="46" fill="#FAD0DA" />
+        </g>
+        <g>
+          <rect x="275" y="190" width="16" height="45" fill="#7D5435" />
+          <circle cx="283" cy="175" r="36" fill="#F6B5C4" />
+        </g>
+        <g>
+          <rect x="910" y="190" width="16" height="45" fill="#7D5435" />
+          <circle cx="918" cy="175" r="36" fill="#F6B5C4" />
+        </g>
+      </svg>
+
       {/* Decorative sakura petals */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {PETALS.map((p, i) => (
